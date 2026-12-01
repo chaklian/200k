@@ -588,33 +588,25 @@ button.danger{color:var(--redline);border-color:var(--redline)}
      junto com os outros 8 cards da tela (ver comentário no início de
      .wrap mais abaixo: "Os 8 cards da tela, nomeados internamente... +
      card cta"), id #ctaCard. Etapa 2 do masterplan 200k
-     (claude/200k-masterplan.md). Widget de checkout da própria Hotmart:
-     classes hotmart-fb/hotmart__button-checkout e onclick="return false;"
-     são exigidas pelo script deles (abre o checkout em overlay, sem sair
-     da página) — não remover nem renomear. O <img> padrão (botão verde,
+     (claude/200k-masterplan.md). O <img> padrão da Hotmart (botão verde,
      btn-buy-green.png) foi trocado por texto estilizado na paleta
-     navy/laranja do projeto (classe .guia-cta-btn, com !important pra não
-     perder pro CSS que a própria Hotmart injeta em runtime, depois do
-     nosso <style>). Link do produto: A108737187K (Guia de Consórcios,
-     R$29,90) — ver claude/200k-masterplan.md pra detalhes do cadastro. -->
+     navy/laranja do projeto (classe .guia-cta-btn, com !important). Link
+     do produto: A108737187K (Guia de Consórcios, R$29,90) — ver
+     claude/200k-masterplan.md pra detalhes do cadastro. 30/11: o widget de
+     checkout em modal da Hotmart (classes hotmart-fb/hotmart__button-
+     checkout + script importHotmart()) foi REMOVIDO — o próprio
+     widget.min.js deles faz uma chamada pra api-checkout-vue.hotmart.com
+     que estava falhando com ERR_NAME_NOT_RESOLVED quando embutido nesta
+     página, e o script, ao travar no meio da inicialização, removia o
+     <a> original do DOM sem colocar nada no lugar (botão sumia, sem erro
+     visível). Trocado por link direto e simples pra página de checkout
+     hospedada da própria Hotmart, sem depender do widget deles. -->
 <div class="guia-cta" id="ctaCard">
   <div class="guia-cta-text">
     <div class="guia-cta-eyebrow">Não faça um consórcio. Ainda.</div>
     <div class="guia-cta-title">Baixe o guia para se aprofundar no tema.</div>
   </div>
-  <script type="text/javascript">
-	function importHotmart(){
- 		var imported = document.createElement('script');
- 		imported.src = 'https://static.hotmart.com/checkout/widget.min.js';
- 		document.head.appendChild(imported);
-		var link = document.createElement('link');
-		link.rel = 'stylesheet';
-		link.type = 'text/css';
-		link.href = 'https://static.hotmart.com/css/hotmart-fb.min.css';
-		document.head.appendChild(link);	}
- 	importHotmart();
- </script>
-  <a onclick="return false;" href="https://pay.hotmart.com/A108737187K?checkoutMode=2" class="hotmart-fb hotmart__button-checkout guia-cta-btn" id="guiaCtaBtn">Baixar o guia — R$ 29,90</a>
+  <a href="https://pay.hotmart.com/A108737187K" target="_blank" rel="noopener" class="guia-cta-btn" id="guiaCtaBtn">Baixar o guia — R$ 29,90</a>
 </div>
 
 <div class="wrap">
