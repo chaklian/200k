@@ -104,14 +104,22 @@ body{margin:0;background:var(--bg);color:var(--ink);
 h1{font-size:16px;font-weight:600;margin:8px 0 0;letter-spacing:.01em}
 .lede{color:var(--ink-dim);font-size:12px;line-height:1.6;max-width:58ch;margin-top:10px}
 
-/* 30/11: CTA do Guia de Consórcios (produto Hotmart) — Etapa 2 do masterplan
-   200k (claude/200k-masterplan.md). Markup fica fora de .wrap de propósito
-   (ver @media min-width:2561px abaixo, que transforma .wrap num grid com
-   grid-template-areas nomeadas — um filho solto sem grid-area quebraria
-   esse layout em telas ultra-largas). */
+/* 30/11: card "cta" (CTA do Guia de Consórcios, produto Hotmart) — Etapa 2
+   do masterplan 200k (claude/200k-masterplan.md). Markup fica fora de
+   .wrap de propósito (ver @media min-width:2561px abaixo, que transforma
+   .wrap num grid com grid-template-areas nomeadas — um filho solto sem
+   grid-area quebraria esse layout em telas ultra-largas).
+   Espaçamento vertical: o gap de cima (page top → #ctaCard) é só o
+   margin-top de 20px abaixo. O gap de baixo (#ctaCard → card 1) tem 2
+   fontes empilhadas — padding-top:20px de .wrap + margin-top:20px de
+   .kanban-4, 40px no total — por isso a regra ".guia-cta + .wrap >
+   .kanban-4" zera o segundo valor só quando vem logo depois do card cta,
+   sem mexer no .kanban-4 em si (usado em outros contextos). Resultado:
+   20px nos dois lados. */
 .guia-cta{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
   background:var(--canvas);border:1px solid var(--grid);border-left:4px solid var(--marker-orange);
-  border-radius:8px;padding:14px 18px;margin-bottom:20px}
+  border-radius:8px;padding:14px 18px;margin-top:20px}
+.guia-cta + .wrap > .kanban-4{margin-top:0}
 .guia-cta-eyebrow{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--marker-orange);font-weight:600}
 .guia-cta-title{font-size:13px;color:var(--ink);line-height:1.5;margin-top:4px;max-width:62ch}
 .guia-cta-btn{display:inline-block!important;flex:0 0 auto;background:var(--marker-orange)!important;
@@ -539,7 +547,10 @@ button.danger{color:var(--redline);border-color:var(--redline)}
 }
 </style>
 
-<!-- 30/11: CTA do Guia de Consórcios — Etapa 2 do masterplan 200k
+<!-- 30/11: card "cta" — CTA do Guia de Consórcios, nomeado internamente
+     junto com os outros 8 cards da tela (ver comentário no início de
+     .wrap mais abaixo: "Os 8 cards da tela, nomeados internamente... +
+     card cta"), id #ctaCard. Etapa 2 do masterplan 200k
      (claude/200k-masterplan.md). Widget de checkout da própria Hotmart:
      classes hotmart-fb/hotmart__button-checkout e onclick="return false;"
      são exigidas pelo script deles (abre o checkout em overlay, sem sair
@@ -549,10 +560,10 @@ button.danger{color:var(--redline);border-color:var(--redline)}
      perder pro CSS que a própria Hotmart injeta em runtime, depois do
      nosso <style>). Link do produto: A108737187K (Guia de Consórcios,
      R$29,90) — ver claude/200k-masterplan.md pra detalhes do cadastro. -->
-<div class="guia-cta">
+<div class="guia-cta" id="ctaCard">
   <div class="guia-cta-text">
-    <div class="guia-cta-eyebrow">Antes de assinar um consórcio</div>
-    <div class="guia-cta-title">Guia de Consórcios: regras, lances e cláusulas contratuais que este simulador não cobre, em um material único</div>
+    <div class="guia-cta-eyebrow">Não faça um consórcio. Ainda.</div>
+    <div class="guia-cta-title">Use o simulador para entender a dinâmica do consórcio. Baixe o guia para se aprofundar no tema.</div>
   </div>
   <script type="text/javascript">
 	function importHotmart(){
@@ -573,7 +584,9 @@ button.danger{color:var(--redline);border-color:var(--redline)}
   <!-- Os 8 cards da tela, nomeados internamente (31/10): 1 Valor do crédito,
        2 Total pago, 3 Parcela, 4 Status, 5 Ponte, 6 Sorteio, 7 Lance Fixo,
        8 Lance Livre — ids creditoCard/totalPagoCard/parcelaCard/statusCard/
-       ponteCard/sorteioCard/fixoCard/livreCard. -->
+       ponteCard/sorteioCard/fixoCard/livreCard. 30/11: 9º card, "cta" (CTA
+       do Guia de Consórcios), id #ctaCard — fica fora de .wrap, logo acima
+       deste comentário, por isso não entra na numeração 1-8 acima. -->
   <div class="kanban-4">
     <!-- CARD 1: Valor do crédito -->
     <!-- 02/11: o status de contemplação (que vivia no card 6, numa caixa
