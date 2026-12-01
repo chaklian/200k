@@ -100,6 +100,16 @@ body{margin:0;background:var(--bg);color:var(--ink);
    maiores, mesmo layout de 4 colunas), em vez de parar e sobrar espaço
    vazio nas laterais. */
 .wrap{margin:0 auto;padding-block:20px 60px}
+
+/* 30/11: wrapper de "fit-to-screen" (banner + todos os cards sempre
+   visíveis, sem rolar, em telas de computador/tablet) — ver fitToScreen()
+   no fim do script principal. #fitOuter recebe a altura final (já
+   escalada) via JS, pra não sobrar espaço em branco; #fitInner leva o
+   próprio transform:scale(). No celular (≤560px) o JS zera o transform e
+   a altura volta a "auto" — comportamento igual ao de antes dessa
+   mudança. */
+#fitOuter{overflow:hidden}
+#fitInner{transform-origin:top center}
 .eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}
 h1{font-size:16px;font-weight:600;margin:8px 0 0;letter-spacing:.01em}
 .lede{color:var(--ink-dim);font-size:12px;line-height:1.6;max-width:58ch;margin-top:10px}
@@ -503,6 +513,16 @@ input[type=range]{width:100%;accent-color:var(--ink-dim);height:4px}
 .acoes-btn.contemplado:hover{border-color:var(--sell-blue);background:#102642}
 .acoes-btn.venda-risco{background:#102642;color:var(--sell-blue);border-color:var(--sell-blue)}
 .acoes-btn.venda-risco:hover{border-color:var(--sell-blue);background:#102642}
+/* 30/11: "Pagar parcela" pisca sutil em laranja antes da 1ª parcela (ver
+   updatePayBtn() — classe aplicada só enquanto paidMonths===0, some no
+   primeiro clique) — reforça o texto do card da ponte ("Clique em 'Pagar
+   parcela' para iniciar."), chamando atenção sem ser um alerta chamativo:
+   só o contorno "respira" entre a cor normal e laranja, devagar (1.8s). */
+.acoes-btn.pulse-cta{animation:pulseCta 1.8s ease-in-out infinite}
+@keyframes pulseCta{
+  0%,100%{border-color:var(--grid);box-shadow:0 0 0 0 rgba(239,127,46,0)}
+  50%{border-color:var(--marker-orange);box-shadow:0 0 0 3px rgba(239,127,46,.25)}
+}
 .lance-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
 details.adv{margin-top:12px;font-size:12px;color:var(--ink-faint)}
 details.adv summary{cursor:pointer;color:var(--ink-dim)}
@@ -546,6 +566,23 @@ button.danger{color:var(--redline);border-color:var(--redline)}
   .foot{grid-area:foot;margin-top:0}
 }
 </style>
+
+<!-- 30/11: wrapper de "fit-to-screen" — a pedido do usuário, em telas de
+     computador/tablet (>560px, mesmo corte que .kanban-4/.kanban já usam
+     pra virar 1 coluna no mobile) o banner + todos os cards devem sempre
+     caber na tela, sem precisar rolar, encolhendo proporcionalmente
+     conforme a janela fica menor (ver fitToScreen() perto do fim do
+     script principal, mais abaixo). No celular (≤560px) isso fica
+     desligado de propósito — a página continua rolando normalmente, com
+     texto em tamanho legível, exatamente como já era antes. #fitOuter
+     recebe a altura final (já escalada) via JS, pra não sobrar espaço
+     em branco no documento; #fitInner é o que de fato leva o
+     transform:scale(). As regras de colunas por largura (.kanban-4 em
+     1000px, .kanban em 560px/1000px, grid ultra-wide em 2561px) continuam
+     exatamente como estavam — são media queries de largura, que o
+     transform:scale() não afeta; o fit só atua na escala vertical por
+     cima delas. -->
+<div id="fitOuter"><div id="fitInner">
 
 <!-- 30/11: card "cta" — CTA do Guia de Consórcios, nomeado internamente
      junto com os outros 8 cards da tela (ver comentário no início de
@@ -686,7 +723,7 @@ button.danger{color:var(--redline);border-color:var(--redline)}
          título "Simulador de Consórcio") — qualquer marco clicado preenche
          essa mesma caixa, em vez de abrir um balão perto de si mesmo. -->
     <div class="marker-tooltip marker-tooltip-journey marker-tooltip-fixed" id="markerTooltipFixed">
-      <div class="marker-tooltip-idle">Clique em "Pagar parcela" para iniciar a jornada</div>
+      <div class="marker-tooltip-idle">Clique em "Pagar parcela" para iniciar.</div>
       <div class="marker-tooltip-title marker-tooltip-title-journey" id="markerTooltipFixedTitle"></div>
       <div class="marker-tooltip-text" id="markerTooltipFixedText"></div>
     </div>
@@ -984,6 +1021,8 @@ button.danger{color:var(--redline);border-color:var(--redline)}
     Simulador educativo com valores, taxas, rendimentos e resultados meramente ilustrativos. As condições reais dependem das administradoras e de seus respectivos contratos. Este simulador não coleta dados pessoais; ao entrar em contato conosco, você concorda em compartilhar seus dados para fins de cotação, podendo compartilhá-los com a equipe responsável pela originação da sua proposta.
   </div>
 </div>
+
+</div></div><!-- fecha #fitInner e #fitOuter, abertos antes do card cta -->
 
 <script>
 var NS = 'http://www.w3.org/2000/svg';
@@ -3073,6 +3112,10 @@ function updatePayBtn(){
   setBtnLabel(payBtn, 'Pagar parcela');
   payBtn.style.opacity = done ? '0.5' : '1';
   payBtn.style.cursor = done ? 'default' : 'pointer';
+  // 30/11: pisca em laranja só enquanto ninguém pagou nenhuma parcela
+  // ainda (ver .pulse-cta) — some no instante do 1º pagamento, pra não
+  // incomodar quem já está no meio da simulação.
+  payBtn.classList.toggle('pulse-cta', paidMonths === 0 && !done);
 }
 // lógica de "pagar 1 parcela" extraída numa função própria pra poder ser
 // chamada tanto por um clique único quanto repetidamente ao segurar o botão
@@ -3588,6 +3631,60 @@ if (typeof ResizeObserver !== 'undefined'){
   });
   zoomRO.observe(zoomCanvasWrap);
 }
+
+// ============================================================
+// "Fit to screen" (30/11) — banner + todos os cards sempre visíveis, sem
+// rolar, em telas de computador/tablet (a pedido do usuário, depois de
+// relatar que os cards 6/7/8 ficavam cortados numa tela de resolução
+// menor). Reaproveita mqStage2 (já definido acima, max-width:560px) como
+// o mesmo corte "é celular?" — no celular o comportamento fica igual ao
+// de antes (rolagem normal, texto no tamanho normal). Nas telas maiores,
+// a página inteira (#fitInner, que envolve o card cta + .wrap) é
+// escalada (transform:scale) pra caber na altura da janela; se a conta
+// pedir um encolhimento maior que FIT_SCALE_FLOOR (ou seja, a tela é
+// baixa demais pro conteúdo ficar legível), trava nesse piso e deixa
+// rolar só nesse caso extremo, em vez de encolher até ficar ilegível.
+// As regras de coluna por largura (.kanban-4/.kanban/grid ultra-wide) não
+// mudam em nada — são media queries de largura, e o transform:scale() não
+// as afeta; isso aqui só atua na escala vertical por cima delas.
+// ============================================================
+var FIT_SCALE_FLOOR = 0.7; // abaixo disso, prefere rolar a ficar ilegível
+var fitOuterEl = document.getElementById('fitOuter');
+var fitInnerEl = document.getElementById('fitInner');
+
+function fitToScreen(){
+  if (!fitOuterEl || !fitInnerEl) return;
+  if (mqStage2.matches){ // celular: comportamento original, sem fit
+    fitInnerEl.style.transform = 'none';
+    fitOuterEl.style.height = 'auto';
+    return;
+  }
+  // mede a altura "natural" (sem escala) antes de decidir o fator —
+  // transform não afeta scrollHeight, mas zera antes por segurança.
+  fitInnerEl.style.transform = 'none';
+  var naturalHeight = fitInnerEl.scrollHeight;
+  if (!naturalHeight) return;
+  var scale = Math.min(1, window.innerHeight / naturalHeight);
+  if (scale < FIT_SCALE_FLOOR) scale = FIT_SCALE_FLOOR;
+  fitInnerEl.style.transform = 'scale(' + scale + ')';
+  fitOuterEl.style.height = Math.round(naturalHeight * scale) + 'px';
+}
+
+var fitRaf = null;
+function scheduleFit(){
+  if (fitRaf) cancelAnimationFrame(fitRaf);
+  fitRaf = requestAnimationFrame(fitToScreen);
+}
+window.addEventListener('resize', scheduleFit);
+// além do resize da janela, reage a qualquer mudança de altura do próprio
+// conteúdo (ex.: cliente abre/fecha alguma seção, SVG da ponte recalcula) —
+// seguro contra loop porque observamos #fitInner, cujo próprio transform
+// não altera o scrollHeight que ele mesmo reporta.
+if (typeof ResizeObserver !== 'undefined'){
+  var fitRO = new ResizeObserver(scheduleFit);
+  fitRO.observe(fitInnerEl);
+}
+fitToScreen();
 </script>
 
 </body></html>
